@@ -15,6 +15,7 @@
   },
 
   // Local development (wrangler dev). IDs here are placeholders; local mode doesn't use them.
+  "secrets": { "required": ["BETTER_AUTH_SECRET"] },
   "vars": {
     "ENVIRONMENT": "development",
     "INBOUND_DOMAIN": "in.localhost",
@@ -48,6 +49,7 @@
     // Fill in IDs after creating the resources (see docs/spikes/SETUP.md).
     "staging": {
       "name": "apptracker-staging",
+      "secrets": { "required": ["BETTER_AUTH_SECRET"] },
       "vars": {
         "ENVIRONMENT": "staging",
         "INBOUND_DOMAIN": "in-staging.REPLACE_WITH_DOMAIN",
