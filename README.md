@@ -1,5 +1,9 @@
 # Applied.io
 
+Design for a local-first job application tracker that turns a record of applications, interviews, and offers into a shareable Sankey diagram.
+
+[CLI design](docs/CLI.md) · [Data model](docs/DATA_MODEL.md)
+
 A local-first job-application tracker that turns your application history into the
 shareable Sankey graphic people post on Reddit — automatically.
 
