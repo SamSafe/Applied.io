@@ -1,4 +1,6 @@
-# Applied.io (working name)
+# Applied.io
+
+Track how applications move from submission to interview, offer, or rejection, then visualize those paths in a Sankey diagram.
 
 **Apply anywhere. Your tracker updates itself.**
 
