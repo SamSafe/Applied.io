@@ -1,11 +1,10 @@
 # Applied.io
 
-Design for a local-first job application tracker that turns a record of applications, interviews, and offers into a shareable Sankey diagram.
+Track how applications move from submission to interview, offer, or rejection, then visualize those paths in a Sankey diagram.
 
-[CLI design](docs/CLI.md) · [Data model](docs/DATA_MODEL.md)
+**Try the prototype.** The [implementation branch](https://github.com/SamSafe/Applied.io/tree/windows-migration) contains the application, setup instructions, and email intake workflow. This default branch preserves the original local-first design.
 
-A local-first job-application tracker that turns your application history into the
-shareable Sankey graphic people post on Reddit — automatically.
+## Original design
 
 Two frontends over one shared core:
 - **`applied` CLI** — fast capture, scriptable, lives in your terminal workflow.
