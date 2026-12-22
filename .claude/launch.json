@@ -4,24 +4,13 @@
     {
       "name": "applied-worker",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "--filter",
-        "@apptracker/worker",
-        "dev"
-      ],
+      "runtimeArgs": ["--filter", "@apptracker/worker", "dev"],
       "port": 8787
     },
     {
       "name": "applied-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "--filter",
-        "@apptracker/web",
-        "dev",
-        "--port",
-        "5173",
-        "--strictPort"
-      ],
+      "runtimeArgs": ["--filter", "@apptracker/web", "dev", "--port", "5173", "--strictPort"],
       "port": 5173
     }
   ]
