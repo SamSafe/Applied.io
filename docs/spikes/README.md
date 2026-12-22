@@ -23,7 +23,8 @@ To run S1–S3, follow [SETUP.md](SETUP.md).
   → verify (302 + session cookie) → `GET /api/me`.
 - The auth tables follow Better Auth's model (`user`, `session`, `account`,
   `verification`) with snake_case columns. The field list was taken from
-  `@better-auth/core`'s `getAuthTables()` for 1.7.10. Re-check it when upgrading.
+  `@better-auth/core`'s `getAuthTables()` for 1.7.10 and is unchanged in 1.7.30. Re-check it
+  when upgrading.
 - POST requests need an `Origin` header matching `BETTER_AUTH_URL`, which is Better Auth's
   CSRF check. Browsers send it automatically. Scripts must set it.
 - Still open: Google and Microsoft OAuth. Create client IDs and set the
