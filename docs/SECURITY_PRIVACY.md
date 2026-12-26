@@ -35,7 +35,7 @@ state them accurately in the privacy policy.
 | **Account takeover** | Better Auth with OAuth / magic link (passkeys later). HttpOnly, Secure, SameSite=Lax cookies. CSRF protection on mutations. Short magic-link expiry. |
 | **Spam to the catch-all address** | Unknown local parts are rejected at the mail server. Per-address rate limits and size caps. |
 | **LLM cost abuse** | Prefilter, per-user daily classification cap, alert on spend. |
-| **Secrets in the repo** | Workers secrets / `.dev.vars` (gitignored). Secret scanning in CI. |
+| **Secrets in the repo** | Workers secrets / `.dev.vars` (gitignored). CI does not scan for secrets. |
 | **Personal email in test fixtures** | `fixtures/private/` is gitignored. Only redacted or synthetic fixtures are committed. |
 | **Admin snooping** | The admin view shows counts and failure reasons, never email content. Content access for debugging requires the user's explicit consent per message. |
 

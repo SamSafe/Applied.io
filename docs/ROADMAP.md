@@ -1,5 +1,8 @@
 # Roadmap
 
+> **Development stopped in December 2026.** This is the plan as it stood then. Unchecked items
+> were not built or not verified. See the [README](../README.md#why-it-stopped).
+
 Each milestone can be demoed on its own. Estimates are **focused days for one developer**
 and are rough. At evenings-and-weekends pace, multiply calendar time by about 3.
 

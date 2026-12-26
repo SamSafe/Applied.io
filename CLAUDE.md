@@ -1,5 +1,7 @@
 # Applied.io
 
+**Archived December 2026.** Development has stopped; don't start roadmap work unless the user reopens it.
+
 Job-application tracker that fills itself in from forwarded email: application, interview and rejection
 emails move each application through an append-only event log, and Insights draws the Sankey. pnpm
 monorepo: Cloudflare Worker (Hono, Drizzle on D1, R2, Queues, Email Routing, Better Auth) in

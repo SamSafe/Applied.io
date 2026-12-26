@@ -1,5 +1,8 @@
 # Product
 
+> **Archived.** Written in October 2026, while the project was active. The "Is it worth doing?"
+> answer below was later reversed; see the [README](../README.md#why-it-stopped).
+
 ## Problem
 
 Job seekers send dozens to hundreds of applications. Greenhouse reports about 254

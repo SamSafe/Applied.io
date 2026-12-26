@@ -88,7 +88,8 @@ email()  ─►  1 receive ─► [queue] ─► 2 parse & unwrap ─► 3 verif
    one D1 batch. Then notify the user, either right away or in a digest.
 
 Failures retry with backoff. After the last retry the message is marked `failed` with
-the reason shown to the user, and it goes to the dead-letter queue.
+the reason shown to the user. The dead-letter queue only catches a message whose failure
+couldn't be recorded.
 
 ## Classification schema
 

@@ -1,62 +1,80 @@
 # Applied.io
 
-Track how applications move from submission to interview, offer, or rejection, then visualize those paths in a Sankey diagram.
+A job-application tracker that fills itself in from email. A "thanks for applying" message creates the application, interview and rejection emails move it along, silence marks it ghosted, and the whole search becomes a Sankey diagram.
 
-**Apply anywhere. Your tracker updates itself.**
+> **Archived, December 2026.** The app works locally but was never deployed, and development has stopped. [Why it stopped](#why-it-stopped) explains the decision.
 
-A job-application tracker that fills itself in from your email. The "thanks for
-applying" email creates the application, interview and rejection emails move it through
-the pipeline, silence marks it ghosted, and the Sankey chart people post on Reddit comes
-for free.
+![Insights page with response, interview and ghost rates above a Sankey diagram of 17 applications](docs/images/insights.png)
 
-Works with any email provider from day one: you add a forwarding rule in Gmail, Outlook,
-iCloud and so on, and job-related mail goes to your private Applied address. Direct
-Gmail/Outlook connections come later.
+![Pipeline page listing applications with a progress track and current status for each](docs/images/pipeline.png)
 
-## The ideas to understand first
-1. **Status is a history, not a field.** Each application stores an append-only log of
-   events. Current status, ghosting, stats and the Sankey are all *derived* from it.
-   See [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
-2. **Never silently wrong.** Every email-driven change is either high-confidence and
-   undoable, or it waits in a review queue. See [docs/EMAIL_PIPELINE.md](docs/EMAIL_PIPELINE.md).
-3. **Minimum data.** We only see mail the user's own filter forwards, and raw email is
-   deleted after 30 days. See [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md).
+Both screenshots use the synthetic data from `pnpm seed:dev`.
 
-## Documentation
-| Doc | What it covers |
-|-----|----------------|
-| [docs/PRODUCT.md](docs/PRODUCT.md) | Problem, users, competition, non-goals, whether it's worth doing |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System diagram, repo layout, stack and rationale, API surface |
-| [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Tables, event log, transition rules, derivations, Sankey algorithm |
-| [docs/EMAIL_PIPELINE.md](docs/EMAIL_PIPELINE.md) | Provider setup, parsing, classification, matching, review queue, evals |
-| [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md) | What we store, threats, retention, compliance checklist |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M0–M8 with tasks, estimates, done-when, risks |
+## How it works
 
-## Stack
-TypeScript · Cloudflare Workers (Email Routing, Queues, D1, R2) · Hono · Drizzle ·
-Better Auth · React + Vite · Anthropic API (email classification)
+You add a forwarding rule in your mail provider, and job-related mail goes to a private address. From there:
 
-## Development
-Requires Node 22 and pnpm (`corepack enable`).
+1. A Cloudflare Worker stores the raw email and queues it.
+2. The queue consumer unwraps the forward, checks that it came through your own mailbox, and drops job alerts and newsletters.
+3. Claude classifies what's left and pulls out the company, role and a supporting quote.
+4. Ordinary code matches the result to an application and decides whether to record it or ask you.
+
+Three decisions shaped the design:
+
+- **Status is a history, not a field.** Each application is an append-only event log. Current status, ghosting, stats and the Sankey are all derived from it. ([Data model](docs/DATA_MODEL.md))
+- **Never silently wrong.** An update is applied automatically only when the sender is verified, the classifier is highly certain and the match is clear. Everything else waits in a review queue, and every automatic change can be undone. ([Email pipeline](docs/EMAIL_PIPELINE.md))
+- **Minimum data.** The app sees only what your filter forwards and deletes raw email within 30 days. ([Security and privacy](docs/SECURITY_PRIVACY.md))
+
+## What was finished
+
+| Area | State |
+|---|---|
+| Event log, matching, stats and Sankey logic | Built and tested |
+| Web app: pipeline, detail timeline, review queue, insights, settings | Built |
+| Email parsing, sender checks, classification and automatic updates | Built and tested with synthetic email |
+| Classifier accuracy on real email | Not measured |
+| Forwarding from live Gmail, Outlook and iCloud accounts | Not tested; needs a domain |
+| Emailed sign-in links, hosting, public beta | Not built |
+
+The [roadmap](docs/ROADMAP.md) keeps the full task list as it stood when work stopped.
+
+## Run it locally
+
+Requires Node 22 or later and pnpm (`corepack enable`).
+
 ```sh
 pnpm install
 cp apps/worker/.dev.vars.example apps/worker/.dev.vars    # then set BETTER_AUTH_SECRET
 pnpm --filter @apptracker/worker db:migrate:local
-pnpm --filter @apptracker/web build                       # the Worker serves the SPA build
+pnpm --filter @apptracker/web build                       # the Worker serves this build
 pnpm --filter @apptracker/worker dev                      # http://localhost:8787
-pnpm mail:send packages/mail/fixtures/public/gmail-autoforward-greenhouse.eml <address>
-pnpm seed:dev you@example.com --reset                     # synthetic demo data (local only)
-pnpm run check                                            # lint, dependency rules, types, tests
 ```
-Locally, magic-link sign-in URLs are printed to the `wrangler dev` console. For UI work with
-hot reload, run `pnpm --filter @apptracker/web dev` (port 5173) alongside `wrangler dev`. Staging setup
-is in [docs/spikes/SETUP.md](docs/spikes/SETUP.md).
 
-## Status
-M0 is built except the spikes that need a real domain (S1–S3). M1 (core domain) is done.
-M2 (manual tracker: API and web UI) is done except staging deploy and emailed magic links.
-M3 (email understanding), M4 (matching, automatic updates, review queue) and M5 (Insights:
-stats, Sankey, PNG export) are built. The classifier needs an `ANTHROPIC_API_KEY` and your
-private eval corpus before it's proven.
-See [ROADMAP.md](docs/ROADMAP.md) and [docs/spikes/](docs/spikes/README.md). The earlier
-.NET CLI/desktop design and the Java prototype are in git history.
+Sign in with any email address. The sign-in link prints in the Worker's console instead of being emailed. To load the demo data after signing in:
+
+```sh
+pnpm seed:dev you@example.com --reset
+```
+
+`--reset` deletes that local user's existing applications first.
+
+To send a test email through the pipeline, create a forwarding address in Settings, then run `pnpm mail:send packages/mail/fixtures/public/gmail-autoforward-greenhouse.eml <address>`. Classification needs an `ANTHROPIC_API_KEY` in `.dev.vars`; without one, relevant mail waits unclassified.
+
+`pnpm check` runs lint, dependency rules, type checks and tests. Build the web app first, as above.
+
+## Code layout
+
+| Path | Contents |
+|---|---|
+| `packages/core` | Event rules, derived status, matching, stats and Sankey. Pure TypeScript with no I/O. |
+| `packages/mail` | Email parsing, sender verification, prefilter, classifier and evaluation runner |
+| `apps/worker` | Cloudflare Worker: API, inbound email, queue, retention job and database |
+| `apps/web` | React and Vite app |
+
+Built with TypeScript, Cloudflare Workers (Email Routing, Queues, D1, R2), Hono, Drizzle, Better Auth, React and the Anthropic API. [Architecture](docs/ARCHITECTURE.md) covers the reasoning, and [Product](docs/PRODUCT.md) covers the market and competitors.
+
+## Why it stopped
+
+Applied.io was meant to replace a tracker kept by hand in Notion or a spreadsheet. A general AI assistant with access to email and a spreadsheet can now do much of that on a schedule, without a separate app to host and maintain. The remaining market is crowded, and customers leave once they're hired.
+
+The parts most worth reusing are the event-log model in `packages/core` and the gate that decides when an AI result is safe to apply, in [`plan.ts`](packages/mail/src/classify/plan.ts).
