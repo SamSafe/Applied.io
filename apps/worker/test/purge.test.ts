@@ -60,6 +60,15 @@ describe("purgeExpired", () => {
     });
   });
 
+  it("clears a backlog larger than D1's 100-parameter limit", async () => {
+    const db = getDb(env);
+    const ids = Array.from({ length: 150 }, (_, i) => `old-${i}`);
+    for (const id of ids) await db.insert(message).values(row(id, {}));
+
+    expect((await purgeExpired(env, now)).raw).toBe(ids.length);
+    expect((await db.select().from(message)).every((m) => m.rawKey === null)).toBe(true);
+  });
+
   it("drops filtered-out records after a week", async () => {
     const db = getDb(env);
     await db

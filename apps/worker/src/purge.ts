@@ -5,7 +5,8 @@ import { deleteFilteredBefore, purgeCandidates, removeRawKeys } from "./repo/sys
 export const FILTERED_RETENTION_DAYS = 7;
 
 const DAY_MS = 86_400_000;
-const BATCH = 500;
+/** D1 allows 100 bound parameters per query, and clearing the keys binds one per message. */
+const BATCH = 90;
 
 /**
  * Daily retention job (docs/SECURITY_PRIVACY.md → "What we store"): deletes raw MIME past each
