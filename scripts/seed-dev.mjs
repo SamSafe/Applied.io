@@ -202,7 +202,9 @@ const workerDir = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "w
 const file = join(workerDir, ".wrangler", "seed-dev.sql");
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, `${statements.join("\n")}\n`);
-execFileSync("pnpm", ["exec", "wrangler", "d1", "execute", "DB", "--local", "--file", file], {
+// Run wrangler's script with Node directly: Windows can't spawn pnpm's .cmd shim without a shell.
+const wrangler = join(workerDir, "node_modules", "wrangler", "bin", "wrangler.js");
+execFileSync(process.execPath, [wrangler, "d1", "execute", "DB", "--local", "--file", file], {
   cwd: workerDir,
   stdio: "inherit",
 });
