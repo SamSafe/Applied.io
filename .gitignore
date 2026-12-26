@@ -21,6 +21,7 @@ packages/mail/fixtures/private/
 *.log
 worker-configuration.d.ts
 
-# Impeccable review captures (regenerable)
+# Impeccable session state and review captures (regenerable)
+.impeccable/questions/
 apps/web/.impeccable/review/
 packages/mail/eval/results/

@@ -34,9 +34,8 @@ export function createAuth(env: Env) {
       magicLink({
         expiresIn: 15 * 60,
         sendMagicLink: async ({ email, url }) => {
-          // Real delivery (Cloudflare Email Service) lands in M2. Until then, development and the
-          // single-user staging deployment log the link (visible to the account owner via
-          // `wrangler tail`), and every other environment refuses.
+          // Email delivery was never built. Development and the single-user staging deployment log
+          // the link (visible to the account owner via `wrangler tail`); anywhere else refuses.
           if (env.ENVIRONMENT !== "development" && env.ENVIRONMENT !== "staging") {
             throw new Error("Magic-link email delivery is not configured");
           }

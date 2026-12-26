@@ -52,11 +52,6 @@ export async function handleQueue(batch: MessageBatch<MailQueueMessage>, env: En
   }
 }
 
-/**
- * The pipeline (docs/EMAIL_PIPELINE.md): parse and unwrap, verify the sender, prefilter,
- * classify, then match and act. Only `received` messages are processed, so retries are
- * idempotent.
- */
 export type Classify = (input: ClassifierInput) => Promise<ClassifyResult>;
 
 /** The real classifier, when this environment has an API key. */
@@ -66,6 +61,11 @@ function defaultClassifier(env: Env): Classify | null {
   return (input) => classifyEmail(new Anthropic({ apiKey }), input);
 }
 
+/**
+ * The pipeline (docs/EMAIL_PIPELINE.md): parse and unwrap, verify the sender, prefilter,
+ * classify, then match and act. Only `received` messages are processed, so retries are
+ * idempotent.
+ */
 export async function processMessage(
   env: Env,
   messageId: string,
